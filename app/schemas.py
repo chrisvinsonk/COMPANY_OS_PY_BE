@@ -38,6 +38,20 @@ class MeetingOut(BaseModel):
     contributions: list[ContributionOut] = []
     resolution: ResolutionOut | None = None
 
+class MeetingRunEventOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    attempt: int
+    event_type: str
+    phase: str
+    role: str | None
+    message: str
+    created_at: datetime
+
+class MeetingProgressOut(BaseModel):
+    meeting: MeetingOut
+    events: list[MeetingRunEventOut]
+
 class DecisionCreate(BaseModel):
     action: str = Field(pattern="^(approve|reject|revise|defer)$")
     comments: str = ""

@@ -68,7 +68,8 @@ Then set `DATABASE_URL=postgresql+psycopg://companyos:change-me-before-use@local
 - `GET /api/meetings` (authenticated)
 - `POST /api/meetings` (authenticated)
 - `GET /api/meetings/{id}` (authenticated)
-- `POST /api/meetings/{id}/run` (authenticated)
+- `POST /api/meetings/{id}/run` (authenticated; returns `202 Accepted` while deliberation continues in the background)
+- `GET /api/meetings/{id}/progress?after_id=0` (authenticated; meeting status and newly persisted run events)
 - `POST /api/meetings/{id}/decision` (authenticated)
 
 The frontend sends the Clerk session JWT as a bearer token. Set `CLERK_ISSUER` to
@@ -79,6 +80,11 @@ signature using the Clerk instance's JWKS, validates issuer and expiry, and chec
 that its `azp` claim matches an origin in `API_CORS_ORIGINS`. Keep this list limited
 to the frontend origins allowed to access the API. `/api/health` remains public for
 deployment health checks.
+
+Each board run stores phase and agent start/completion/failure events in
+`meeting_run_events`. The progress endpoint returns up to 100 events after the
+provided event ID, allowing clients to poll without reloading the full run log.
+Failed meetings can be retried; each attempt remains available in the event history.
 
 Decision actions: `approve`, `reject`, `revise`, `defer`.
 

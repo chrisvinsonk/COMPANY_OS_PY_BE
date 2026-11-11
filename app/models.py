@@ -1,6 +1,6 @@
 import enum
 from datetime import datetime, timezone
-from sqlalchemy import String, Text, DateTime, ForeignKey, Enum, UniqueConstraint
+from sqlalchemy import String, Text, DateTime, ForeignKey, Enum, Integer, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .database import Base
 
@@ -48,6 +48,23 @@ class BoardMeeting(Base):
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     contributions: Mapped[list["AgentContribution"]] = relationship(back_populates="meeting", cascade="all, delete-orphan")
     resolution: Mapped["BoardResolution | None"] = relationship(back_populates="meeting", uselist=False, cascade="all, delete-orphan")
+    run_events: Mapped[list["MeetingRunEvent"]] = relationship(
+        back_populates="meeting",
+        cascade="all, delete-orphan",
+        order_by="MeetingRunEvent.id",
+    )
+
+class MeetingRunEvent(Base):
+    __tablename__ = "meeting_run_events"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    meeting_id: Mapped[int] = mapped_column(ForeignKey("board_meetings.id", ondelete="CASCADE"), index=True)
+    attempt: Mapped[int] = mapped_column(Integer, default=1)
+    event_type: Mapped[str] = mapped_column(String(32))
+    phase: Mapped[str] = mapped_column(String(32))
+    role: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    message: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    meeting: Mapped["BoardMeeting"] = relationship(back_populates="run_events")
 
 class AgentContribution(Base):
     __tablename__ = "agent_contributions"
