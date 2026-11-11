@@ -57,7 +57,7 @@ def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         ) from exc
 
-    if claims.get("azp") not in settings.cors_origins:
+    if "*" not in settings.cors_origins and claims.get("azp") not in settings.cors_origins:
         raise HTTPException(
             status_code=401,
             detail="Token was not issued for this application origin",

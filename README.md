@@ -44,7 +44,7 @@ Copy `.env.example` to `.env` and adjust as needed. All settings are read from
 | Variable | Purpose |
 |---|---|
 | `DATABASE_URL` | SQLAlchemy connection string (default: `sqlite:///./company_os.db`) |
-| `API_CORS_ORIGINS` | Comma-separated frontend origins allowed by CORS and Clerk `azp` validation |
+| `API_CORS_ORIGINS` | `*` to allow all browser origins, or a comma-separated frontend-origin allowlist |
 | `CLERK_ISSUER` | HTTPS issuer URL for the Clerk instance; required for authenticated API routes |
 | `LOCAL_BASE_URL` / `LOCAL_API_KEY` / `LOCAL_MODEL` | LM Studio endpoint |
 | `CLOUD_BASE_URL` / `CLOUD_API_KEY` / `CLOUD_MODEL` | OpenAI-compatible cloud endpoint |
@@ -73,13 +73,14 @@ Then set `DATABASE_URL=postgresql+psycopg://companyos:change-me-before-use@local
 - `POST /api/meetings/{id}/decision` (authenticated)
 
 The frontend sends the Clerk session JWT as a bearer token. Set `CLERK_ISSUER` to
-the exact HTTPS issuer shown in the Clerk instance's JWT. Configure
-`API_CORS_ORIGINS` with the exact frontend origins (including scheme and port).
+the exact HTTPS issuer shown in the Clerk instance's JWT. `API_CORS_ORIGINS=*`
+allows all browser origins and Clerk `azp` values; otherwise configure the exact
+frontend origins (including scheme and port).
 The API verifies the token's
 signature using the Clerk instance's JWKS, validates issuer and expiry, and checks
-that its `azp` claim matches an origin in `API_CORS_ORIGINS`. Keep this list limited
-to the frontend origins allowed to access the API. `/api/health` remains public for
-deployment health checks.
+that its `azp` claim matches an origin in `API_CORS_ORIGINS` when an allowlist is
+configured. With `*`, the API still requires a valid Clerk bearer token, but any
+browser origin may call it. `/api/health` remains public for deployment health checks.
 
 Each board run stores phase and agent start/completion/failure events in
 `meeting_run_events`. The progress endpoint returns up to 100 events after the

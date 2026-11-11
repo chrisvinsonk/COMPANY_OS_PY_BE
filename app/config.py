@@ -6,7 +6,7 @@ class Settings(BaseSettings):
     app_name: str = "THE PANTHEON"
     app_env: str = "development"
     database_url: str = "sqlite:///./the_pantheon.db"
-    api_cors_origins: str = "http://localhost:5173"
+    api_cors_origins: str = "*"
     clerk_issuer: str = ""
     local_base_url: str = "http://localhost:1234/v1"
     local_api_key: str = "lm-studio"
@@ -35,7 +35,8 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins(self):
-        return [x.strip() for x in self.api_cors_origins.split(",") if x.strip()]
+        origins = [x.strip() for x in self.api_cors_origins.split(",") if x.strip()]
+        return ["*"] if "*" in origins else origins
 
 @lru_cache
 def get_settings():

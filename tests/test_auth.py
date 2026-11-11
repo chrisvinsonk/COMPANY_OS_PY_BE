@@ -38,10 +38,10 @@ class AuthenticationTests(unittest.TestCase):
         claims.update(overrides)
         return jwt.encode(claims, signing_key or self.private_key, algorithm="RS256")
 
-    def authenticate(self, token):
+    def authenticate(self, token, settings=None):
         credentials = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
         with (
-            patch("app.auth.get_settings", return_value=self.settings),
+            patch("app.auth.get_settings", return_value=settings or self.settings),
             patch("app.auth.get_jwks_client") as get_jwks_client,
         ):
             get_jwks_client.return_value.get_signing_key_from_jwt.return_value.key = (
@@ -63,6 +63,15 @@ class AuthenticationTests(unittest.TestCase):
         with self.assertRaises(HTTPException) as error:
             self.authenticate(self.make_token(azp="https://attacker.example"))
         self.assertEqual(error.exception.status_code, 401)
+
+    def test_accepts_any_origin_when_cors_is_configured_as_wildcard(self):
+        settings = Settings(clerk_issuer=ISSUER, api_cors_origins="*")
+        claims = self.authenticate(
+            self.make_token(azp="https://company-os-re-fe.onrender.com"),
+            settings,
+        )
+        self.assertEqual(claims["sub"], "user_test")
+        self.assertEqual(settings.cors_origins, ["*"])
 
     def test_rejects_token_from_another_issuer(self):
         with self.assertRaises(HTTPException) as error:
