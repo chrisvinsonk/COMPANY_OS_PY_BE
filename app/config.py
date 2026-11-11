@@ -1,0 +1,41 @@
+from functools import lru_cache
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    app_name: str = "THE PANTHEON"
+    app_env: str = "development"
+    database_url: str = "sqlite:///./the_pantheon.db"
+    api_cors_origins: str = "http://localhost:5173"
+    local_base_url: str = "http://localhost:1234/v1"
+    local_api_key: str = "lm-studio"
+    local_model: str = "qwen2.5-coder-7b-instruct-mlx"
+    cloud_base_url: str = "https://api.openai.com/v1"
+    cloud_api_key: str = ""
+    cloud_model: str = "gpt-4.1-mini"
+    ceo_provider: str = "local"
+    cfo_provider: str = "local"
+    cto_provider: str = "local"
+    cso_provider: str = "local"
+    board_provider: str = "local"
+    ceo_model: str = ""
+    cfo_model: str = ""
+    cto_model: str = ""
+    cso_model: str = ""
+    board_model: str = ""
+    agent_concurrency: int = 1
+
+    def provider_for(self, role: str) -> str:
+        return getattr(self, f"{role.lower()}_provider", self.board_provider)
+
+    def model_for(self, role: str) -> str:
+        override = getattr(self, f"{role.lower()}_model", "")
+        return override or (self.local_model if self.provider_for(role) == "local" else self.cloud_model)
+
+    @property
+    def cors_origins(self):
+        return [x.strip() for x in self.api_cors_origins.split(",") if x.strip()]
+
+@lru_cache
+def get_settings():
+    return Settings()
