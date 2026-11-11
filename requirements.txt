@@ -4,6 +4,7 @@ sqlalchemy>=2.0,<3.0
 psycopg[binary]>=3.2,<4.0
 pydantic>=2.8,<3.0
 pydantic-settings>=2.4,<3.0
+PyJWT[crypto]>=2.9,<3.0
 langgraph>=0.2
 langchain-openai>=0.2
 python-dotenv>=1.0

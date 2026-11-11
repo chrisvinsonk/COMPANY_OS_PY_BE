@@ -1,12 +1,17 @@
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session, joinedload
+from ..auth import get_current_user
 from ..database import get_db
 from ..models import BoardMeeting, AgentContribution, BoardResolution, ApprovalEvent, MeetingStatus, DecisionStatus
 from ..schemas import MeetingCreate, MeetingOut, DecisionCreate
 from ..agents.graph import board_graph
 
-router = APIRouter(prefix="/api/meetings", tags=["board meetings"])
+router = APIRouter(
+    prefix="/api/meetings",
+    tags=["board meetings"],
+    dependencies=[Depends(get_current_user)],
+)
 
 def load_meeting(db: Session, meeting_id: int):
     return (db.query(BoardMeeting)

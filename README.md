@@ -29,6 +29,7 @@ pip install -r requirements.txt
 # Create the environment file from the example
 cp .env.example .env
 # Edit .env if you want to route any role to a cloud provider (set CLOUD_API_KEY).
+# Set CLERK_ISSUER to the HTTPS issuer for the Clerk instance used by the frontend.
 
 # Start the API from the repository root
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
@@ -43,7 +44,8 @@ Copy `.env.example` to `.env` and adjust as needed. All settings are read from
 | Variable | Purpose |
 |---|---|
 | `DATABASE_URL` | SQLAlchemy connection string (default: `sqlite:///./company_os.db`) |
-| `API_CORS_ORIGINS` | Comma-separated CORS origins (default: `http://localhost:5173`) |
+| `API_CORS_ORIGINS` | Comma-separated frontend origins allowed by CORS and Clerk `azp` validation |
+| `CLERK_ISSUER` | HTTPS issuer URL for the Clerk instance; required for authenticated API routes |
 | `LOCAL_BASE_URL` / `LOCAL_API_KEY` / `LOCAL_MODEL` | LM Studio endpoint |
 | `CLOUD_BASE_URL` / `CLOUD_API_KEY` / `CLOUD_MODEL` | OpenAI-compatible cloud endpoint |
 | `*_PROVIDER` | `local` or `cloud` per role (CEO, CFO, CTO, CSO, BOARD) |
@@ -62,12 +64,21 @@ Then set `DATABASE_URL=postgresql+psycopg://companyos:change-me-before-use@local
 
 ## API endpoints
 - `GET /api/health`
-- `GET /api/executives`
-- `GET /api/meetings`
-- `POST /api/meetings`
-- `GET /api/meetings/{id}`
-- `POST /api/meetings/{id}/run`
-- `POST /api/meetings/{id}/decision`
+- `GET /api/executives` (authenticated)
+- `GET /api/meetings` (authenticated)
+- `POST /api/meetings` (authenticated)
+- `GET /api/meetings/{id}` (authenticated)
+- `POST /api/meetings/{id}/run` (authenticated)
+- `POST /api/meetings/{id}/decision` (authenticated)
+
+The frontend sends the Clerk session JWT as a bearer token. Set `CLERK_ISSUER` to
+the exact HTTPS issuer shown in the Clerk instance's JWT. Configure
+`API_CORS_ORIGINS` with the exact frontend origins (including scheme and port).
+The API verifies the token's
+signature using the Clerk instance's JWKS, validates issuer and expiry, and checks
+that its `azp` claim matches an origin in `API_CORS_ORIGINS`. Keep this list limited
+to the frontend origins allowed to access the API. `/api/health` remains public for
+deployment health checks.
 
 Decision actions: `approve`, `reject`, `revise`, `defer`.
 

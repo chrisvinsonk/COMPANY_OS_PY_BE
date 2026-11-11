@@ -1,6 +1,7 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
+from .auth import get_current_user
 from .config import get_settings
 from .database import Base, engine, SessionLocal
 from .seed import seed_defaults
@@ -69,7 +70,12 @@ def startup():
 def health():
     return {"status": "ok", "service": settings.app_name, "environment": settings.app_env}
 
-@app.get("/api/executives", response_model=list[ExecutiveOut], tags=["executives"])
+@app.get(
+    "/api/executives",
+    response_model=list[ExecutiveOut],
+    tags=["executives"],
+    dependencies=[Depends(get_current_user)],
+)
 def executives():
     db = SessionLocal()
     try:

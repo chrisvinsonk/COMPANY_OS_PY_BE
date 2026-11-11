@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     app_env: str = "development"
     database_url: str = "sqlite:///./the_pantheon.db"
     api_cors_origins: str = "http://localhost:5173"
+    clerk_issuer: str = ""
     local_base_url: str = "http://localhost:1234/v1"
     local_api_key: str = "lm-studio"
     local_model: str = "qwen2.5-coder-7b-instruct-mlx"
