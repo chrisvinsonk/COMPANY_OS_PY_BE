@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
@@ -8,6 +9,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./the_pantheon.db"
     api_cors_origins: str = "*"
     clerk_issuer: str = ""
+    llm_config_encryption_key: str = ""
     local_base_url: str = "http://localhost:1234/v1"
     local_api_key: str = "lm-studio"
     local_model: str = "qwen2.5-coder-7b-instruct-mlx"
@@ -25,6 +27,9 @@ class Settings(BaseSettings):
     cso_model: str = ""
     board_model: str = ""
     agent_concurrency: int = 1
+    progress_initial_agent_seconds: int = 60
+    board_synthesis_max_input_chars: int = Field(default=6000, ge=1024)
+    allow_external_actions: bool = False
 
     def provider_for(self, role: str) -> str:
         return getattr(self, f"{role.lower()}_provider", self.board_provider)
